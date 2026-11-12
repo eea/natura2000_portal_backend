@@ -6,7 +6,7 @@ name: Build  ASP.Net Core app for n2k-portal-backend Staging
 on:
   push:
     branches:
-      - staging
+      - staging 
   workflow_dispatch:
 
 jobs:
