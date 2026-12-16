@@ -16,41 +16,9 @@ on:
 permissions:
   contents: read
 
+# CodeQL, dependency review and SARIF uploads are not used: they require
+# GitHub Advanced Security, which is not enabled on this private repository.
 jobs:
-  codeql:
-    name: CodeQL (C# SAST)
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      security-events: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '10.0.x'
-      - uses: github/codeql-action/init@v3
-        with:
-          languages: csharp
-          queries: security-extended
-      - run: dotnet build natura2000_portal_back.sln -c Release
-      - uses: github/codeql-action/analyze@v3
-        with:
-          category: /language:csharp
-
-  dependency-review:
-    name: Dependency review
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/dependency-review-action@v4
-        with:
-          fail-on-severity: high
-          comment-summary-in-pr: on-failure
-
   nuget-vulnerabilities:
     name: NuGet vulnerable packages
     runs-on: ubuntu-latest
@@ -72,40 +40,21 @@ jobs:
   trivy-repo:
     name: Trivy (secrets, config, dependencies)
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      security-events: write
     steps:
       - uses: actions/checkout@v4
-      - uses: aquasecurity/trivy-action@0.28.0
+      # trivy-action v0.36.0, pinned to its commit
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
         with:
           scan-type: fs
           scanners: vuln,secret,misconfig
           severity: CRITICAL,HIGH
           ignore-unfixed: true
-          format: sarif
-          output: trivy-repo.sarif
-          exit-code: '0'
-      - uses: github/codeql-action/upload-sarif@v3
-        if: always()
-        with:
-          sarif_file: trivy-repo.sarif
-          category: trivy-repo
-      - name: Fail on HIGH/CRITICAL findings
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          scan-type: fs
-          scanners: vuln,secret,misconfig
-          severity: CRITICAL,HIGH
-          ignore-unfixed: true
+          format: table
           exit-code: '1'
 
   published-artifact:
     name: Scan published artifact
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      security-events: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -114,28 +63,12 @@ jobs:
       # Same publish as the deploy workflows, but without injecting secrets
       - name: Publish
         run: dotnet publish natura2000_portal_back/natura2000_portal_back.csproj -c Release --output "$RUNNER_TEMP/publish"
-      - name: Trivy scan of publish output (report)
-        uses: aquasecurity/trivy-action@0.28.0
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
         with:
           scan-type: rootfs
           scan-ref: ${{ runner.temp }}/publish
           scanners: vuln,secret
           severity: CRITICAL,HIGH
           ignore-unfixed: true
-          format: sarif
-          output: trivy-artifact.sarif
-          exit-code: '0'
-      - uses: github/codeql-action/upload-sarif@v3
-        if: always()
-        with:
-          sarif_file: trivy-artifact.sarif
-          category: trivy-artifact
-      - name: Trivy scan of publish output (gate)
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          scan-type: rootfs
-          scan-ref: ${{ runner.temp }}/publish
-          scanners: vuln,secret
-          severity: CRITICAL,HIGH
-          ignore-unfixed: true
+          format: table
           exit-code: '1'

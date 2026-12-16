@@ -8,10 +8,6 @@ on:
 jobs:
   security:
     uses: ./.github/workflows/security.yml
-    permissions:
-      contents: read
-      security-events: write
-      pull-requests: write
 
   deploy:
     needs: security
