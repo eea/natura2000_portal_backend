@@ -10,7 +10,11 @@ on:
   workflow_dispatch:
 
 jobs:
+  security:
+    uses: ./.github/workflows/security.yml
+
   build:
+    needs: security
     runs-on: windows-latest
     environment: Staging
 
@@ -19,7 +23,7 @@ jobs:
       - name: Set up .NET Core
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: '10.0.x'
 
       - name: copy config
         run: |

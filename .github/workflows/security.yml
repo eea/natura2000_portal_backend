@@ -1,0 +1,74 @@
+name: Security checks
+
+on:
+  # Push events are covered by the deploy workflows, which call this one
+  workflow_call:
+  pull_request:
+    branches:
+      - main
+      - staging
+      - Development
+  schedule:
+    # Weekly, to catch newly published CVEs in unchanged code and dependencies
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# CodeQL, dependency review and SARIF uploads are not used: they require
+# GitHub Advanced Security, which is not enabled on this private repository.
+jobs:
+  nuget-vulnerabilities:
+    name: NuGet vulnerable packages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Fail on known vulnerable packages (direct and transitive)
+        shell: bash
+        run: |
+          dotnet restore natura2000_portal_back.sln
+          dotnet list natura2000_portal_back.sln package --vulnerable --include-transitive 2>&1 | tee vuln.txt
+          if grep -q "has the following vulnerable packages" vuln.txt; then
+            echo "::error::Vulnerable NuGet packages found"
+            exit 1
+          fi
+
+  trivy-repo:
+    name: Trivy (secrets, config, dependencies)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # trivy-action v0.36.0, pinned to its commit
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          scan-type: fs
+          scanners: vuln,secret,misconfig
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          format: table
+          exit-code: '1'
+
+  published-artifact:
+    name: Scan published artifact
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      # Same publish as the deploy workflows, but without injecting secrets
+      - name: Publish
+        run: dotnet publish natura2000_portal_back/natura2000_portal_back.csproj -c Release --output "$RUNNER_TEMP/publish"
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          scan-type: rootfs
+          scan-ref: ${{ runner.temp }}/publish
+          scanners: vuln,secret
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          format: table
+          exit-code: '1'
