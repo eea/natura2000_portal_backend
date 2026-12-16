@@ -5,6 +5,9 @@ updates:
     target-branch: "main"
     schedule:
       interval: "weekly"
+      day: "sunday"
+      time: "15:00"
+      timezone: "Europe/Madrid"
     open-pull-requests-limit: 10
     ignore:
       # Stay on .NET 10 (LTS): 11.x Microsoft packages target .NET 11
@@ -20,4 +23,7 @@ updates:
     target-branch: "main"
     schedule:
       interval: "weekly"
+      day: "sunday"
+      time: "15:00"
+      timezone: "Europe/Madrid"
 
