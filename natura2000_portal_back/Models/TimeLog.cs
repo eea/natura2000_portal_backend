@@ -97,15 +97,15 @@ namespace natura2000_portal_back.Models
             Debug
         }
 
-        public static void write(errorLevel pLevel, string pMessage, string pClass, string pSource, string connString = "")
+        public static void write(errorLevel pLevel, string? pMessage, string pClass, string pSource, string connString = "")
         {
-            SqlConnection conn = null;
-            SqlCommand cmd = null;
-            SqlParameter param1 = null;
-            SqlParameter param2 = null;
-            SqlParameter param3 = null;
-            SqlParameter param4 = null;
-            SqlParameter param5 = null;
+            SqlConnection? conn = null;
+            SqlCommand? cmd = null;
+            SqlParameter? param1 = null;
+            SqlParameter? param2 = null;
+            SqlParameter? param3 = null;
+            SqlParameter? param4 = null;
+            SqlParameter? param5 = null;
             //TODO: Log level configurable on the settings
             try
             {
@@ -160,7 +160,7 @@ namespace natura2000_portal_back.Models
             try
             {
                 write(pLevel, pException.Message, pClass, pSource);
-                Exception exec = pException.InnerException;
+                Exception? exec = pException.InnerException;
                 while (exec != null)
                 {
                     write(pLevel, exec.Message, pClass, "InnerException");
@@ -185,7 +185,7 @@ namespace natura2000_portal_back.Models
             try
             {
                 await WriteAsync(pLevel, pException.Message, pClass, pSource, connString);
-                Exception exec = pException.InnerException;
+                Exception? exec = pException.InnerException;
                 while (exec != null)
                 {
                     await WriteAsync(pLevel, exec.Message, pClass, "InnerException", connString);
@@ -203,17 +203,17 @@ namespace natura2000_portal_back.Models
             }
         }
 
-        public static async Task WriteAsync(SystemLog.errorLevel pLevel, string pMessage, string pClass, string pSource, string connString)
+        public static async Task WriteAsync(SystemLog.errorLevel pLevel, string? pMessage, string pClass, string pSource, string? connString)
         {
             await Task.Delay(10);
 
-            SqlConnection conn = null;
-            SqlCommand cmd = null;
-            SqlParameter param1 = null;
-            SqlParameter param2 = null;
-            SqlParameter param3 = null;
-            SqlParameter param4 = null;
-            SqlParameter param5 = null;
+            SqlConnection? conn = null;
+            SqlCommand? cmd = null;
+            SqlParameter? param1 = null;
+            SqlParameter? param2 = null;
+            SqlParameter? param3 = null;
+            SqlParameter? param4 = null;
+            SqlParameter? param5 = null;
             //TODO: Log level configurable on the settings
             try
             {

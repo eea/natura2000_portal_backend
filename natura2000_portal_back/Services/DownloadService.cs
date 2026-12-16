@@ -36,9 +36,9 @@ namespace natura2000_portal_back.Services
             string title = "SAC_Computation_Release_" + releaseId;
 
 
-            string fmeFlowBaseUrl = _appSettings.Value.fme_service_sac_computation.server_url;
-            string repository = _appSettings.Value.fme_service_sac_computation.repository;
-            string workspace = _appSettings.Value.fme_service_sac_computation.workspace;
+            string fmeFlowBaseUrl = _appSettings.Value.fme_service_sac_computation!.server_url;
+            string repository = _appSettings.Value.fme_service_sac_computation!.repository;
+            string workspace = _appSettings.Value.fme_service_sac_computation!.workspace;
 
             //call the FME in Async mode and do not wait for it.
             //FME will send an email to the user when it´s finished
@@ -80,7 +80,7 @@ namespace natura2000_portal_back.Services
                 var response_dict = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(json);
 
 
-                string jobId = response_dict["id"].ToString();
+                string jobId = response_dict!["id"].ToString()!;
                 await SystemLog.WriteAsync(SystemLog.errorLevel.Info, string.Format("FME SAC Computation creation launched with jobId:{0}", jobId), "DownloadService - ComputingSAC", "", _dataContext.Database.GetConnectionString());
                 return 1;
             }
@@ -97,9 +97,9 @@ namespace natura2000_portal_back.Services
 
         public async Task<int> SubmissionComparer(string CountryCode, int VersionFrom, int VersionTo, string email)
         {
-            string fmeFlowBaseUrl = _appSettings.Value.fme_service_submission_comparer.server_url;
-            string repository = _appSettings.Value.fme_service_submission_comparer.repository;
-            string workspace = _appSettings.Value.fme_service_submission_comparer.workspace;
+            string fmeFlowBaseUrl = _appSettings.Value.fme_service_submission_comparer!.server_url;
+            string repository = _appSettings.Value.fme_service_submission_comparer!.repository;
+            string workspace = _appSettings.Value.fme_service_submission_comparer!.workspace;
 
             HttpClient client = new HttpClient();
             try
@@ -111,7 +111,6 @@ namespace natura2000_portal_back.Services
                 client.DefaultRequestHeaders.Add("Authorization", $"fmetoken token={_appSettings.Value.fme_security_token}");
 
 
-                string url = "https://fme.discomap.eea.europa.eu/fmeapiv4/jobs";
                 // Prepare request body exactly as in your curl
 
                 string body = string.Format(@"{{
@@ -136,7 +135,7 @@ namespace natura2000_portal_back.Services
                 var json = await res.Content.ReadAsStringAsync();
                 var response_dict = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(json);
 
-                string jobId = response_dict["id"].ToString();
+                string jobId = response_dict!["id"].ToString()!;
                 await SystemLog.WriteAsync(SystemLog.errorLevel.Info, string.Format("FME SubmissionComparer Launched with jobId:{0}", jobId), "SubmissionComparer", "", _dataContext.Database.GetConnectionString());
                 return 1;
             }
@@ -150,7 +149,7 @@ namespace natura2000_portal_back.Services
                 client.Dispose();
             }
         }
-        public async Task<FileContentResult> SpatialDataSDI(long releaseId)
+        public async Task<FileContentResult?> SpatialDataSDI(long releaseId)
         {
             HttpClient client = new();
             String serverUrl = String.Format(_appSettings.Value.fme_service_spatial_data_sdi, _appSettings.Value.Environment, releaseId, _appSettings.Value.fme_security_token);
@@ -160,7 +159,7 @@ namespace natura2000_portal_back.Services
                 client.Timeout = TimeSpan.FromHours(5);
                 Task<HttpResponseMessage> response = client.GetAsync(serverUrl, HttpCompletionOption.ResponseHeadersRead);
                 Stream content = await response.Result.Content.ReadAsStreamAsync(); //  .ReadAsStringAsync();
-                string filename = response.Result.Content.Headers.ContentDisposition.FileNameStar;
+                string filename = response.Result.Content.Headers.ContentDisposition!.FileNameStar!;
 
                 return new FileContentResult(StreamToByteArray(content), "application/octet-stream")
                 {
@@ -180,7 +179,7 @@ namespace natura2000_portal_back.Services
 
         }
 
-        public async Task<FileContentResult> HabitatsSearchResults(long? releaseId, string? habitatGroup, string? country, string? bioregion, string? habitat)
+        public async Task<FileContentResult?> HabitatsSearchResults(long? releaseId, string? habitatGroup, string? country, string? bioregion, string? habitat)
         {
             List<HabitatsParametered> data = await _infoService.GetParameteredHabitats(releaseId, habitatGroup, country, bioregion, habitat);
 
@@ -224,7 +223,7 @@ namespace natura2000_portal_back.Services
                 client.Timeout = TimeSpan.FromHours(5);
                 Task<HttpResponseMessage> response = client.GetAsync(serverUrl, HttpCompletionOption.ResponseHeadersRead);
                 Stream content = await response.Result.Content.ReadAsStreamAsync(); //  .ReadAsStringAsync();
-                string filename = response.Result.Content.Headers.ContentDisposition.FileNameStar;
+                string filename = response.Result.Content.Headers.ContentDisposition!.FileNameStar!;
 
                 return new FileContentResult(StreamToByteArray(content), "application/octet-stream")
                 {
@@ -243,7 +242,7 @@ namespace natura2000_portal_back.Services
             }
         }
 
-        public async Task<FileContentResult> SitesSearchResults(long? releaseId, string? siteType, string? country, string? bioregion, string? site, string? habitat, string? species, Boolean? sensitive)
+        public async Task<FileContentResult?> SitesSearchResults(long? releaseId, string? siteType, string? country, string? bioregion, string? site, string? habitat, string? species, Boolean? sensitive)
         {
             List<SitesParametered> data = await _infoService.GetParameteredSites(releaseId, siteType, country, bioregion, site, habitat, species, sensitive);
 
@@ -274,7 +273,7 @@ namespace natura2000_portal_back.Services
                     cmd.Parameters.AddWithValue("@SiteCode", line.SiteCode ?? "");
                     cmd.Parameters.AddWithValue("@SiteName", line.SiteName ?? "");
                     cmd.Parameters.AddWithValue("@SiteType", line.SiteTypeCode ?? "");
-                    cmd.Parameters.AddWithValue("@Area", line.SiteArea.ToString().Replace(",", ".") ?? "");
+                    cmd.Parameters.AddWithValue("@Area", (line.SiteArea?.ToString() ?? "").Replace(",", "."));
                     cmd.Parameters.AddWithValue("@HabitatsNumber", line.HabitatsNumber);
                     cmd.Parameters.AddWithValue("@SpeciesNumber", line.SpeciesNumber);
                     cmd.Parameters.AddWithValue("@SensitiveSpecies", sensitiveText);
@@ -297,7 +296,7 @@ namespace natura2000_portal_back.Services
                 client.Timeout = TimeSpan.FromHours(5);
                 Task<HttpResponseMessage> response = client.GetAsync(serverUrl, HttpCompletionOption.ResponseHeadersRead);
                 Stream content = await response.Result.Content.ReadAsStreamAsync(); //  .ReadAsStringAsync();
-                string filename = response.Result.Content.Headers.ContentDisposition.FileNameStar;
+                string filename = response.Result.Content.Headers.ContentDisposition!.FileNameStar!;
 
                 return new FileContentResult(StreamToByteArray(content), "application/octet-stream")
                 {
@@ -316,7 +315,7 @@ namespace natura2000_portal_back.Services
             }
         }
 
-        public async Task<FileContentResult> SpeciesSearchResults(long? releaseId, string? speciesGroup, string? country, string? bioregion, string? species, Boolean? sensitive)
+        public async Task<FileContentResult?> SpeciesSearchResults(long? releaseId, string? speciesGroup, string? country, string? bioregion, string? species, Boolean? sensitive)
         {
             List<SpeciesParametered> data = await _infoService.GetParameteredSpecies(releaseId, speciesGroup, country, bioregion, species, sensitive);
 
@@ -369,7 +368,7 @@ namespace natura2000_portal_back.Services
                 client.Timeout = TimeSpan.FromHours(5);
                 Task<HttpResponseMessage> response = client.GetAsync(serverUrl, HttpCompletionOption.ResponseHeadersRead);
                 Stream content = await response.Result.Content.ReadAsStreamAsync(); //  .ReadAsStringAsync();
-                string filename = response.Result.Content.Headers.ContentDisposition.FileNameStar;
+                string filename = response.Result.Content.Headers.ContentDisposition!.FileNameStar!;
 
                 return new FileContentResult(StreamToByteArray(content), "application/octet-stream")
                 {
@@ -388,12 +387,12 @@ namespace natura2000_portal_back.Services
             }
         }
 
-        public async Task<List<string>> FileFinder(string section)
+        public async Task<List<string>?> FileFinder(string section)
         {
             List<string> result = new();
             try
             {
-                string path = _appSettings.Value.dowloads.base_url + "\\" + section;
+                string path = _appSettings.Value.dowloads!.base_url + "\\" + section;
 
                 if (Directory.Exists(path))
                 {
@@ -419,9 +418,9 @@ namespace natura2000_portal_back.Services
             }
         }
 
-        public async Task<FileContentResult> FileDownloader(string section, string filename)
+        public async Task<FileContentResult?> FileDownloader(string section, string filename)
         {
-            string path = _appSettings.Value.dowloads.base_url + "\\" + section + "\\" + filename;
+            string path = _appSettings.Value.dowloads!.base_url + "\\" + section + "\\" + filename;
             try
             {
                 var file_bytes = await System.IO.File.ReadAllBytesAsync(path);
@@ -437,7 +436,7 @@ namespace natura2000_portal_back.Services
             }
         }
 
-        public async Task<FileContentResult> DownloadFromCwsfiles(long? releaseId)
+        public async Task<FileContentResult?> DownloadFromCwsfiles(long? releaseId)
         {
             try
             {
@@ -481,9 +480,9 @@ namespace natura2000_portal_back.Services
 
         public async Task<int> SufficiencyHabitatsSpecies(string CountryCode, int CountryVersionId, string MailNotifier)
         {
-            string fmeFlowBaseUrl = _appSettings.Value.fme_sufficiency.server_url;
-            string repository = _appSettings.Value.fme_sufficiency.repository;
-            string workspace = _appSettings.Value.fme_sufficiency.workspace;
+            string fmeFlowBaseUrl = _appSettings.Value.fme_sufficiency!.server_url;
+            string repository = _appSettings.Value.fme_sufficiency!.repository;
+            string workspace = _appSettings.Value.fme_sufficiency!.workspace;
 
             HttpClient client = new HttpClient();
             try
@@ -495,7 +494,6 @@ namespace natura2000_portal_back.Services
                 client.DefaultRequestHeaders.Add("Authorization", $"fmetoken token={_appSettings.Value.fme_security_token}");
 
 
-                string url = "https://fme.discomap.eea.europa.eu/fmeapiv4/jobs";
                 // Prepare request body exactly as in your curl
 
                 string body = string.Format(@"{{
@@ -519,7 +517,7 @@ namespace natura2000_portal_back.Services
                 var json = await res.Content.ReadAsStringAsync();
                 var response_dict = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(json);
 
-                string jobId = response_dict["id"].ToString();
+                string jobId = response_dict!["id"].ToString()!;
                 await SystemLog.WriteAsync(SystemLog.errorLevel.Info, string.Format("FME SufficiencyHabitatsSpecies Launched with jobId:{0}", jobId), "SufficiencyHabitatsSpecies", "", _dataContext.Database.GetConnectionString());
                 return 1;
             }

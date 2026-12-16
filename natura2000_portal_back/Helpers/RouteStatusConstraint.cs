@@ -7,9 +7,9 @@ namespace natura2000_portal_back.Helpers
     {
 
 #pragma warning disable CS8767 // La nulabilidad de los tipos de referencia del tipo de parámetro no coincide con el miembro implementado de forma implícita (posiblemente debido a los atributos de nulabilidad).
-        public bool Match(HttpContext httpContext,
+        public bool Match(HttpContext? httpContext,
 #pragma warning restore CS8767 // La nulabilidad de los tipos de referencia del tipo de parámetro no coincide con el miembro implementado de forma implícita (posiblemente debido a los atributos de nulabilidad).
-            IRouter route,
+            IRouter? route,
             string routeKey,
             RouteValueDictionary values,
             RouteDirection routeDirection)
@@ -27,7 +27,7 @@ namespace natura2000_portal_back.Helpers
             if (values == null)
                 throw new ArgumentNullException(nameof(values));
 
-            object routeValue;
+            object? routeValue;
 
             if (values.TryGetValue(routeKey, out routeValue))
             {

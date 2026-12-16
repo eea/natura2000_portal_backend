@@ -5,8 +5,8 @@ namespace natura2000_portal_back.Helpers
     public class RouteLevelConstraint : IRouteConstraint
     {
 
-        public bool Match(HttpContext httpContext,
-            IRouter route,
+        public bool Match(HttpContext? httpContext,
+            IRouter? route,
             string routeKey,
             RouteValueDictionary values,
             RouteDirection routeDirection)
@@ -24,7 +24,7 @@ namespace natura2000_portal_back.Helpers
             if (values == null)
                 throw new ArgumentNullException(nameof(values));
 
-            object routeValue;
+            object? routeValue;
 
             if (values.TryGetValue(routeKey, out routeValue))
             {

@@ -12,7 +12,7 @@ namespace natura2000_portal_back.Models.ViewModel
         public int VersionID { get; set; }
         public string? ImportDate { get; set; }
 
-        public static new void OnModelCreating(ModelBuilder builder)
+        public static void OnModelCreating(ModelBuilder builder)
         {
             builder.Entity<CountrySubmissionsDB>();
         }
@@ -24,7 +24,7 @@ namespace natura2000_portal_back.Models.ViewModel
     {
         public int VersionID { get; set; }
         public string? ImportDate { get; set; }
-        public static new void OnModelCreating(ModelBuilder builder)
+        public static void OnModelCreating(ModelBuilder builder)
         {
             builder.Entity<Submission>();
         }
@@ -39,7 +39,7 @@ namespace natura2000_portal_back.Models.ViewModel
         public string? CountryCode { get; set; }
         public List<Submission>? Submissions { get; set; }
 
-        public static new void OnModelCreating(ModelBuilder builder)
+        public static void OnModelCreating(ModelBuilder builder)
         {
             builder.Entity<CountrySubmissions>();
         }

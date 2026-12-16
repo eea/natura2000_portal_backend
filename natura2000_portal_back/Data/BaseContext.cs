@@ -45,7 +45,7 @@ namespace natura2000_portal_back.Data
             //Console.WriteLine($"Save Chagnes Failed at {DateTime.Now}");
             try
             {
-                SystemLog.write(SystemLog.errorLevel.Error, ((DbUpdateException)e.Exception).InnerException.Message + " in following Entries:", "mySaveChangesFailed", "Entityframework");
+                SystemLog.write(SystemLog.errorLevel.Error, ((DbUpdateException)e.Exception).InnerException?.Message + " in following Entries:", "mySaveChangesFailed", "Entityframework");
                 foreach (Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry entity in ((DbUpdateException)e.Exception).Entries)
                 {
                     string entityName = entity.Entity.GetType().Name + "; ";
@@ -53,7 +53,7 @@ namespace natura2000_portal_back.Data
                     {
                         if (info.GetValue(entity.Entity) != null)
                         {
-                            entityName += "; " + info.Name + "=" + info.GetValue(entity.Entity).ToString();
+                            entityName += "; " + info.Name + "=" + info.GetValue(entity.Entity)?.ToString();
                         }
                     }
                     SystemLog.write(SystemLog.errorLevel.Error, entityName, "mySaveChangesFailed", "Entityframework");

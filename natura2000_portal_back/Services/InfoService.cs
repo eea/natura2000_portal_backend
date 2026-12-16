@@ -106,18 +106,18 @@ namespace natura2000_portal_back.Services
                 }
                 if (country != null)
                 {
-                    result = result.Where(w => country.ToLower().Contains(w.SiteCode.ToLower()[..2])).ToList();
+                    result = result.Where(w => country.ToLower().Contains(w.SiteCode!.ToLower()[..2])).ToList();
                 }
                 if (bioregion != null)
                 {
-                    List<string> bioRegionTypes = await _dataContext.Set<BioRegionTypes>().Where(w => bioregion.Contains(w.BioRegionShortCode)).Select(s => s.RefBioGeoName).ToListAsync();
+                    List<string?> bioRegionTypes = await _dataContext.Set<BioRegionTypes>().Where(w => bioregion.Contains(w.BioRegionShortCode!)).Select(s => s.RefBioGeoName).ToListAsync();
                     if (bioRegionTypes.Any())
                         result = result.Where(w => bioRegionTypes.Contains(w.BioRegion)).ToList();
                 }
                 if (site != null)
                 {
-                    result = result.Where(w => w.SiteCode.ToLower().Contains(site.ToLower())
-                        || w.SiteName.ToLower().Contains(site.ToLower())).ToList();
+                    result = result.Where(w => w.SiteCode!.ToLower().Contains(site.ToLower())
+                        || w.SiteName!.ToLower().Contains(site.ToLower())).ToList();
                 }
                 if (habitat != null)
                 {
@@ -179,11 +179,11 @@ namespace natura2000_portal_back.Services
                 }
                 if (country != null)
                 {
-                    result = result.Where(w => country.ToLower().Contains(w.Country.ToLower())).ToList();
+                    result = result.Where(w => country.ToLower().Contains(w.Country!.ToLower())).ToList();
                 }
                 if (bioregion != null)
                 {
-                    List<string> bioRegionTypes = await _dataContext.Set<BioRegionTypes>().Where(w => bioregion.Contains(w.BioRegionShortCode)).Select(s => s.RefBioGeoName).ToListAsync();
+                    List<string?> bioRegionTypes = await _dataContext.Set<BioRegionTypes>().Where(w => bioregion.Contains(w.BioRegionShortCode!)).Select(s => s.RefBioGeoName).ToListAsync();
                     if (bioRegionTypes.Any())
                         result = result.Where(w => bioRegionTypes.Contains(w.BioRegion)).ToList();
                 }
@@ -243,11 +243,11 @@ namespace natura2000_portal_back.Services
                 }
                 if (country != null)
                 {
-                    result = result.Where(w => country.ToLower().Contains(w.Country.ToLower())).ToList();
+                    result = result.Where(w => country.ToLower().Contains(w.Country!.ToLower())).ToList();
                 }
                 if (bioregion != null)
                 {
-                    List<string> bioRegionTypes = await _dataContext.Set<BioRegionTypes>().Where(w => bioregion.Contains(w.BioRegionShortCode)).Select(s => s.RefBioGeoName).ToListAsync();
+                    List<string?> bioRegionTypes = await _dataContext.Set<BioRegionTypes>().Where(w => bioregion.Contains(w.BioRegionShortCode!)).Select(s => s.RefBioGeoName).ToListAsync();
                     if (bioRegionTypes.Any())
                         result = result.Where(w => bioRegionTypes.Contains(w.BioRegion)).ToList();
                 }
@@ -302,7 +302,7 @@ namespace natura2000_portal_back.Services
                 List<Releases> releases = await _releaseContext.Set<Releases>().AsNoTracking().ToListAsync();
                 releases.AddRange(await _releaseLegacyContext.Set<Releases>().AsNoTracking().ToListAsync());
 
-                Releases release = releases.Where(w => w.Final == true && releaseVisibilityIDs.Contains(w.ID)).OrderByDescending(o => o.CreateDate).FirstOrDefault();
+                Releases release = releases.Where(w => w.Final == true && releaseVisibilityIDs.Contains(w.ID)).OrderByDescending(o => o.CreateDate).FirstOrDefault()!;
 
                 List<string> sites = [];
                 List<string> habitats = [];
@@ -313,10 +313,10 @@ namespace natura2000_portal_back.Services
                     sites = await _releaseLegacyContext.Set<NATURA2000SITES>().Where(w => w.ReleaseId == release.ID).Select(s => s.SITECODE.ToUpper()).AsNoTracking().ToListAsync();
 
                     //List<HABITATS> habitats = await _releaseLegacyContext.Set<HABITATS>().Where(w => w.ReleaseId == release.ID).AsNoTracking().ToListAsync();
-                    habitats = await _releaseLegacyContext.Set<HABITATS>().Where(w => w.ReleaseId == release.ID).Select(s => s.HABITATCODE.ToUpper()).AsNoTracking().ToListAsync();
+                    habitats = await _releaseLegacyContext.Set<HABITATS>().Where(w => w.ReleaseId == release.ID).Select(s => s.HABITATCODE!.ToUpper()).AsNoTracking().ToListAsync();
 
                     //List<SPECIES> species = await _releaseLegacyContext.Set<SPECIES>().Where(w => w.ReleaseId == release.ID).AsNoTracking().ToListAsync();
-                    species = await _releaseLegacyContext.Set<SPECIES>().Where(w => w.ReleaseId == release.ID).Select(s => s.SPECIESCODE.ToUpper()).AsNoTracking().ToListAsync();
+                    species = await _releaseLegacyContext.Set<SPECIES>().Where(w => w.ReleaseId == release.ID).Select(s => s.SPECIESCODE!.ToUpper()).AsNoTracking().ToListAsync();
                 }
                 else
                 {
@@ -324,10 +324,10 @@ namespace natura2000_portal_back.Services
                     sites = await _releaseContext.Set<Natura2000Sites>().Where(w => w.releaseId == release.ID).Select(s => s.F_1_2_site_code.ToUpper()).AsNoTracking().ToListAsync();
 
                     //List<HABITATS> habitats = await _releaseContext.Set<Habitats>().Where(w => w.ReleaseId == release.ID).AsNoTracking().ToListAsync();
-                    habitats = await _releaseContext.Set<Habitats>().Where(w => w.releaseId == release.ID).Select(s => s.F_3_1_1_habitat_code.ToUpper()).AsNoTracking().ToListAsync();
+                    habitats = await _releaseContext.Set<Habitats>().Where(w => w.releaseId == release.ID).Select(s => s.F_3_1_1_habitat_code!.ToUpper()).AsNoTracking().ToListAsync();
 
                     //List<SPECIES> species = await _releaseContext.Set<Species>().Where(w => w.ReleaseId == release.ID).AsNoTracking().ToListAsync();
-                    species = await _releaseContext.Set<Species>().Where(w => w.releaseId == release.ID).Select(s => s.F_3_2_2_species_code.ToUpper()).AsNoTracking().ToListAsync();
+                    species = await _releaseContext.Set<Species>().Where(w => w.releaseId == release.ID).Select(s => s.F_3_2_2_species_code!.ToUpper()).AsNoTracking().ToListAsync();
                 }
 
                 ReleaseCounters result = new()
@@ -360,7 +360,7 @@ namespace natura2000_portal_back.Services
                 {
                     if (result.Any(s => s.CountryCode == submission.CountryCode))
                     {
-                        result.FirstOrDefault(s => s.CountryCode == submission.CountryCode).Submissions.Add(
+                        result.FirstOrDefault(s => s.CountryCode == submission.CountryCode)!.Submissions!.Add(
                             new Submission
                             {
                                 ImportDate = submission.ImportDate,
