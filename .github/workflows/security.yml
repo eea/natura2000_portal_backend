@@ -16,42 +16,9 @@ on:
 permissions:
   contents: read
 
+# CodeQL, dependency review and SARIF uploads are not used: they require
+# GitHub Advanced Security, which is not enabled on this private repository.
 jobs:
-  codeql:
-    name: CodeQL (C# SAST)
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      actions: read
-      security-events: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '10.0.x'
-      - uses: github/codeql-action/init@v4
-        with:
-          languages: csharp
-          queries: security-extended
-      - run: dotnet build natura2000_portal_back.sln -c Release
-      - uses: github/codeql-action/analyze@v4
-        with:
-          category: /language:csharp
-
-  dependency-review:
-    name: Dependency review
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/dependency-review-action@v4
-        with:
-          fail-on-severity: high
-          comment-summary-in-pr: on-failure
-
   nuget-vulnerabilities:
     name: NuGet vulnerable packages
     runs-on: ubuntu-latest

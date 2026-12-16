@@ -12,11 +12,6 @@ on:
 jobs:
   security:
     uses: ./.github/workflows/security.yml
-    permissions:
-      contents: read
-      actions: read
-      security-events: write
-      pull-requests: write
 
   build:
     needs: security
