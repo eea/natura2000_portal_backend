@@ -45,7 +45,7 @@ namespace natura2000_portal_back.Controllers
             var response = new ServiceResponse<FileContentResult>();
             try
             {
-                return await _downloadService.SpatialDataSDI(releaseId);
+                return await _downloadService.SpatialDataSDI(releaseId) ?? throw new InvalidOperationException("The service did not return a file.");
             }
             catch (Exception ex)
             {
@@ -63,7 +63,7 @@ namespace natura2000_portal_back.Controllers
             ServiceResponse<FileContentResult> response = new();
             try
             {
-                return await _downloadService.HabitatsSearchResults(releaseId, habitatGroup, country, bioregion, habitat);
+                return await _downloadService.HabitatsSearchResults(releaseId, habitatGroup, country, bioregion, habitat) ?? throw new InvalidOperationException("The service did not return a file.");
             }
             catch (Exception ex)
             {
@@ -81,7 +81,7 @@ namespace natura2000_portal_back.Controllers
             ServiceResponse<FileContentResult> response = new();
             try
             {
-                return await _downloadService.SitesSearchResults(releaseId, siteType, country, bioregion, site, habitat, species, sensitive);
+                return await _downloadService.SitesSearchResults(releaseId, siteType, country, bioregion, site, habitat, species, sensitive) ?? throw new InvalidOperationException("The service did not return a file.");
             }
             catch (Exception ex)
             {
@@ -99,7 +99,7 @@ namespace natura2000_portal_back.Controllers
             ServiceResponse<FileContentResult> response = new();
             try
             {
-                return await _downloadService.SpeciesSearchResults(releaseId, speciesGroup, country, bioregion, species, sensitive);
+                return await _downloadService.SpeciesSearchResults(releaseId, speciesGroup, country, bioregion, species, sensitive) ?? throw new InvalidOperationException("The service did not return a file.");
             }
             catch (Exception ex)
             {
@@ -142,7 +142,7 @@ namespace natura2000_portal_back.Controllers
             ServiceResponse<FileContentResult> response = new();
             try
             {
-                return await _downloadService.FileDownloader(section, filename);
+                return await _downloadService.FileDownloader(section, filename) ?? throw new InvalidOperationException("The service did not return a file.");
             }
             catch (Exception ex)
             {
@@ -161,7 +161,7 @@ namespace natura2000_portal_back.Controllers
             ServiceResponse<FileContentResult> response = new();
             try
             {
-                return await _downloadService.DownloadFromCwsfiles(releaseId);
+                return await _downloadService.DownloadFromCwsfiles(releaseId) ?? throw new InvalidOperationException("The service did not return a file.");
             }
             catch (Exception ex)
             {

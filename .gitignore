@@ -375,3 +375,4 @@ FodyWeavers.xsd
 #/N2K_BackboneBackEnd/appsettings.json
 /natura2000_portal_back/.env
 /natura2000_portal_back/env
+natura2000_portal_back/appsettings.json

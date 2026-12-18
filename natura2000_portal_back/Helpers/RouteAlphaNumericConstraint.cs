@@ -7,8 +7,8 @@ namespace natura2000_portal_back.Helpers
     {
         private static readonly TimeSpan RegexMatchTimeout = TimeSpan.FromSeconds(10);
 
-        public bool Match(HttpContext httpContext,
-            IRouter route,
+        public bool Match(HttpContext? httpContext,
+            IRouter? route,
             string routeKey,
             RouteValueDictionary values,
             RouteDirection routeDirection)
@@ -33,7 +33,7 @@ namespace natura2000_portal_back.Helpers
                 var parameterValueString = Convert.ToString(routeValue, CultureInfo.InvariantCulture);
                 return new Regex(@"^[a-zA-Z0-9]*$",
                                 RegexOptions.CultureInvariant
-                                | RegexOptions.IgnoreCase, RegexMatchTimeout).IsMatch(parameterValueString);
+                                | RegexOptions.IgnoreCase, RegexMatchTimeout).IsMatch(parameterValueString!);
             }
 
             return false;
