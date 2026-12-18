@@ -65,7 +65,7 @@ jobs:
           
 
       - name: Upload artifact for deployment job in Staging
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: backend-app_staging
           path: ${{ runner.temp }}\publish
