@@ -9,6 +9,11 @@ on:
       - staging 
   workflow_dispatch:
 
+# Never run two builds/deploys of the same branch at the same time; queue instead
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   security:
     uses: ./.github/workflows/security.yml
