@@ -21,6 +21,9 @@ jobs:
   build:
     needs: security
     runs-on: windows-latest
+    permissions:
+      contents: read
+      actions: write
     environment: Production
     
     steps:
@@ -57,6 +60,18 @@ jobs:
             -c Release `
             --output $publishDir
           
+      - name: Delete previous artifacts of this branch
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ids = gh api "repos/${{ github.repository }}/actions/artifacts?name=backend-app_prod&per_page=100" --paginate `
+            --jq '.artifacts[] | select(.workflow_run.head_branch == "${{ github.ref_name }}") | .id'
+          foreach ($id in $ids) {
+            Write-Host "Deleting artifact $id"
+            gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$id"
+          }
+
       - name: Upload artifact for deployment job in Staging
         uses: actions/upload-artifact@v7
         with:
