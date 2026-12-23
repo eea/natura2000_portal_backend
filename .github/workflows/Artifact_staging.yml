@@ -6,7 +6,7 @@ name: Build  ASP.Net Core app for n2k-portal-backend Staging
 on:
   push:
     branches:
-      - staging
+      - staging 
   workflow_dispatch:
 
 # Never run two builds/deploys of the same branch at the same time; queue instead
@@ -24,9 +24,9 @@ jobs:
     environment: Staging
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Set up .NET Core
-        uses: actions/setup-dotnet@v5
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
 
@@ -70,7 +70,7 @@ jobs:
           
 
       - name: Upload artifact for deployment job in Staging
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: backend-app_staging
           path: ${{ runner.temp }}\publish
