@@ -21,12 +21,15 @@ jobs:
   build:
     needs: security
     runs-on: windows-latest
+    permissions:
+      contents: read
+      actions: write
     environment: Production
     
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Set up .NET Core env
-        uses: actions/setup-dotnet@v5
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
 
@@ -57,8 +60,20 @@ jobs:
             -c Release `
             --output $publishDir
           
+      - name: Delete previous artifacts of this branch
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ids = gh api "repos/${{ github.repository }}/actions/artifacts?name=backend-app_prod&per_page=100" --paginate `
+            --jq '.artifacts[] | select(.workflow_run.head_branch == "${{ github.ref_name }}") | .id'
+          foreach ($id in $ids) {
+            Write-Host "Deleting artifact $id"
+            gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$id"
+          }
+
       - name: Upload artifact for deployment job in Staging
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: backend-app_prod
           path: ${{ runner.temp }}\publish
